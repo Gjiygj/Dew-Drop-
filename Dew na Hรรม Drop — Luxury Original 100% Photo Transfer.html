@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="th" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dew na Hรรม Drop — ส่งรูปต้นฉบับ 100% ผ่าน QR Code</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', '"Prompt"', '"Noto Sans Thai"', 'sans-serif'],
+                        serif: ['"Cormorant Garamond"', '"Cinzel"', 'serif'],
+                        brand: ['"Cinzel"', '"Cormorant Garamond"', '"Noto Sans Thai"', 'serif'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#FAF9F6',
+                            card: '#FFFFFF',
+                            darkBg: '#0C0E12',
+                            darkCard: '#14171D',
+                            accent: '#C5A46D', // Refined champagne gold
+                            accentHover: '#B08F57',
+                            slate: '#262C36'
+                        }
+                    },
+                    animation: {
+                        'float': 'float 4s ease-in-out infinite',
+                        'pulse-soft': 'pulseSoft 2.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shutter': 'shutter 0.65s ease-out forwards',
+                        'fade-up': 'fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-7px)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+                            '50%': { opacity: 0.78, transform: 'scale(1.02)' },
+                        },
+                        shutter: {
+                            '0%': { opacity: 0.92, transform: 'scale(1.03)' },
+                            '100%': { opacity: 0, transform: 'scale(1)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: 0, transform: 'translateY(14px)' },
+                            '100%': { opacity: 1, transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Cinzel, Cormorant Garamond, Inter, Prompt & Noto Sans Thai -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@300;400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- JSZip (for downloading all photos as a single zip with original bytes) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', 'Prompt', 'Noto Sans Thai', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .font-brand-luxury {
+            font-family: 'Cinzel', 'Cormorant Garamond', 'Noto Sans Thai', serif;
+            letter-spacing: 0.04em;
+        }
+        .glass {
+            background: rgba(250, 249, 246, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .dark .glass {
+            background: rgba(12, 14, 18, 0.82);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+        }
+        .upload-zone-active {
+            border-color: #C5A46D !important;
+            background-color: rgba(197, 164, 109, 0.07) !important;
+            transform: scale(1.01);
+        }
+        #shutter-flash {
+            pointer-events: none;
+            position: fixed;
+            inset: 0;
+            background: #FFFFFF;
+            z-index: 9999;
+            opacity: 0;
+        }
+        .flash-active {
+            animation: shutter 0.55s ease-out forwards;
+        }
+        @keyframes riseParticle {
+            0% { transform: translateY(0) scale(1); opacity: 0.85; }
+            100% { transform: translateY(-130px) scale(0.2); opacity: 0; }
+        }
+        .particle {
+            position: absolute;
+            border-radius: 9999px;
+            background: #C5A46D;
+            pointer-events: none;
+            animation: riseParticle 1.25s ease-out forwards;
+        }
+        /* Thai-style luxurious ornate gold portrait frame */
+        .thai-gold-frame {
+            position: relative;
+            padding: 6px;
+            border-radius: 1.25rem;
+            background: linear-gradient(135deg, #8F6B29 0%, #E6C77A 25%, #B88E3F 50%, #F5E0A3 75%, #8F6B29 100%);
+            box-shadow: 0 12px 30px -10px rgba(143, 107, 41, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.65);
+        }
+        .thai-gold-frame-inner {
+            position: relative;
+            border-radius: 0.9rem;
+            padding: 4px;
+            background: linear-gradient(145deg, #2A1F10, #4A3516);
+            box-shadow: inset 0 0 0 1px rgba(245, 224, 163, 0.55);
+        }
+        .thai-gold-corner {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-color: #F5E0A3;
+            pointer-events: none;
+            z-index: 20;
+            opacity: 0.9;
+        }
+        @keyframes portraitFadeIn {
+            0% { opacity: 0; transform: scale(1.03); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .portrait-fade-in {
+            animation: portraitFadeIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-studio-bg dark:bg-studio-darkBg text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300 selection:bg-studio-accent selection:text-white">
+
+    <!-- Camera Shutter Flash Effect -->
+    <div id="shutter-flash"></div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-200/70 dark:border-slate-800/70">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-3 cursor-pointer group" onclick="navigateToHome()">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-900 dark:bg-studio-accent flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+                    <i data-lucide="aperture" class="w-5 h-5 text-white dark:text-slate-950"></i>
+                </div>
+                <div>
+                    <h1 class="font-brand-luxury font-semibold text-base sm:text-xl leading-tight text-slate-900 dark:text-white">Dew na Hรรม Drop</h1>
+                    <p class="text-[9px] sm:text-[10px] tracking-[0.22em] uppercase text-slate-500 dark:text-slate-400">Original 100% Studio Gallery</p>
+                </div>
+            </div>
+
+            <!-- Right Controls -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Seamless Mode Toggle Pill -->
+                <div class="hidden sm:flex items-center p-1 rounded-full bg-slate-200/60 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70">
+                    <button id="pill-sender" onclick="navigateToHome()" class="px-3.5 py-1 rounded-full text-xs font-medium transition-all bg-white dark:bg-studio-accent text-slate-900 dark:text-slate-950 shadow-sm">
+                        ฝ่ายส่ง
+                    </button>
+                    <button id="pill-receiver" onclick="openReceiverPreviewFromNav()" class="px-3.5 py-1 rounded-full text-xs font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                        หน้าลูกค้า
+                    </button>
+                    <button id="pill-admin" onclick="openAdminView()" class="px-3.5 py-1 rounded-full text-xs font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white flex items-center gap-1">
+                        <i data-lucide="shield" class="w-3 h-3"></i>
+                        <span>หลังบ้าน</span>
+                    </button>
+                </div>
+
+                <!-- Mobile Admin Button -->
+                <button onclick="openAdminView()" class="sm:hidden p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="หลังบ้าน">
+                    <i data-lucide="shield" class="w-4 h-4 text-slate-700 dark:text-studio-accent"></i>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" class="p-2.5 rounded-full hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors" title="สลับโหมดมืด/สว่าง">
+                    <i data-lucide="moon" class="w-4 h-4 hidden dark:block text-studio-accent"></i>
+                    <i data-lucide="sun" class="w-4 h-4 block dark:hidden text-slate-700"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- ========================================== -->
+        <!-- SENDER VIEW (ฝ่ายส่งรูป / ช่างภาพ)           -->
+        <!-- ========================================== -->
+        <section id="sender-view" class="space-y-9 animate-fade-up">
+            
+            <!-- Hero Header -->
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <!-- Hidden shared portrait file input -->
+                <input type="file" id="portrait-file-input" accept="image/*" class="hidden">
+
+                <!-- Thai-Style Ornate Gold Portrait Slot (Sender View) -->
+                <div class="flex justify-center pb-2">
+                    <div class="thai-gold-frame group cursor-pointer transition-transform duration-300 hover:scale-[1.03]" onclick="triggerPortraitUpload()" title="คลิกเพื่อใส่หรือเปลี่ยนรูปโปรไฟล์">
+                        <span class="thai-gold-corner top-1 left-1 border-t-2 border-l-2 rounded-tl-sm"></span>
+                        <span class="thai-gold-corner top-1 right-1 border-t-2 border-r-2 rounded-tr-sm"></span>
+                        <span class="thai-gold-corner bottom-1 left-1 border-b-2 border-l-2 rounded-bl-sm"></span>
+                        <span class="thai-gold-corner bottom-1 right-1 border-b-2 border-r-2 rounded-br-sm"></span>
+                        <div class="thai-gold-frame-inner">
+                            <div class="relative w-28 h-36 sm:w-32 sm:h-40 rounded-lg overflow-hidden bg-slate-900/90 flex items-center justify-center">
+                                <!-- Empty Placeholder -->
+                                <div id="portrait-empty-sender" class="flex flex-col items-center justify-center gap-1.5 px-2 text-center text-studio-accent">
+                                    <i data-lucide="camera" class="w-6 h-6 opacity-85"></i>
+                                    <span class="text-[10px] font-medium leading-snug text-[#F5E0A3]">คลิกเพื่อใส่รูปโปรไฟล์</span>
+                                </div>
+                                <!-- Uploaded Portrait Image -->
+                                <img id="portrait-img-sender" src="" alt="Photographer Portrait" class="hidden w-full h-full object-cover">
+                                <!-- Hover Actions Overlay -->
+                                <div id="portrait-overlay-sender" class="hidden absolute inset-0 bg-slate-950/65 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex-col items-center justify-center gap-2 p-2">
+                                    <button type="button" onclick="event.stopPropagation(); triggerPortraitUpload();" class="w-full py-1.5 px-2 rounded-lg bg-studio-accent text-slate-950 text-[10px] font-medium hover:bg-studio-accentHover transition flex items-center justify-center gap-1">
+                                        <i data-lucide="image-plus" class="w-3 h-3"></i>
+                                        <span>เปลี่ยนรูป</span>
+                                    </button>
+                                    <button type="button" onclick="event.stopPropagation(); removePortraitPhoto();" class="w-full py-1.5 px-2 rounded-lg bg-white/15 text-white text-[10px] font-medium hover:bg-rose-600 transition flex items-center justify-center gap-1">
+                                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                        <span>ลบรูป</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-studio-accent/12 text-studio-accentHover dark:text-studio-accent text-xs font-medium border border-studio-accent/25">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                    <span>ความละเอียดต้นฉบับ 100% (ไม่บีบอัด)</span>
+                </div>
+                <h2 class="font-serif text-3xl sm:text-5xl font-medium tracking-tight leading-tight text-slate-900 dark:text-white">
+                    ส่งมอบภาพถ่ายอย่างเหนือระดับ<br class="hidden sm:block" /> <span class="italic text-studio-accent">Dew na Hรรม Drop</span>
+                </h2>
+                <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400 font-light">
+                    อัปโหลดไฟล์ภาพต้นฉบับเต็มความละเอียด (JPG, PNG, HEIC, WEBP, RAW) แล้วสร้าง QR Code ให้ลูกค้าสแกนรับรูปได้ทันที
+                </p>
+            </div>
+
+            <!-- Main Two-Column Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                
+                <!-- Left Column: Upload & Photo List -->
+                <div class="lg:col-span-7 space-y-6">
+                    
+                    <!-- Album Title Input Card -->
+                    <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <label for="album-title" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-2">
+                            ชื่ออัลบั้ม / ชื่องาน (แสดงให้ลูกค้าเห็น)
+                        </label>
+                        <div class="relative">
+                            <i data-lucide="camera" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input 
+                                type="text" 
+                                id="album-title" 
+                                placeholder="เช่น Portrait Session — 23 ธ.ค. 2026"
+                                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Drag & Drop Upload Zone -->
+                    <div 
+                        id="drop-zone"
+                        class="relative group bg-studio-card dark:bg-studio-darkCard rounded-3xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-8 sm:p-11 text-center cursor-pointer transition-all duration-300 hover:border-studio-accent hover:bg-studio-accent/5"
+                    >
+                        <input 
+                            type="file" 
+                            id="file-input" 
+                            multiple 
+                            accept="image/*,.heic,.heif,.raw,.cr2,.nef,.arw,.dng" 
+                            class="hidden"
+                        >
+                        <div class="flex flex-col items-center justify-center space-y-4 pointer-events-none">
+                            <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center group-hover:scale-110 group-hover:bg-studio-accent/15 transition-all duration-300">
+                                <i data-lucide="upload-cloud" class="w-8 h-8 text-slate-600 dark:text-slate-300 group-hover:text-studio-accent transition-colors"></i>
+                            </div>
+                            <div class="space-y-1">
+                                <p class="text-base font-medium">ลากและวางรูปภาพที่นี่ หรือ <span class="text-studio-accent underline underline-offset-4">คลิกเพื่อเลือกไฟล์</span></p>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">
+                                    รองรับ JPG, PNG, HEIC, WEBP และไฟล์ RAW • ไม่จำกัดความละเอียด
+                                </p>
+                            </div>
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-medium px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/50">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+                                <span>รักษาไฟล์ดิบ 100% พร้อม EXIF และความละเอียดจริง</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Selected Photos Preview List -->
+                    <div id="selected-photos-container" class="hidden space-y-4">
+                        <div class="flex items-center justify-between px-1">
+                            <div class="flex items-center gap-2">
+                                <h3 class="text-sm font-medium">รายการรูปภาพที่เลือก</h3>
+                                <span id="photo-count-badge" class="text-xs px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-800 font-medium">0 รูป</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span id="total-size-label" class="text-xs text-slate-500 dark:text-slate-400">0 MB</span>
+                                <button onclick="clearAllPendingPhotos()" class="text-xs text-rose-500 hover:underline">ล้างทั้งหมด</button>
+                            </div>
+                        </div>
+
+                        <div id="photo-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                            <!-- Photo cards injected by JS -->
+                        </div>
+
+                        <!-- Send / Upload Action Button -->
+                        <div class="pt-2">
+                            <button 
+                                id="btn-send-photos" 
+                                onclick="handleSendSession()"
+                                class="w-full relative overflow-hidden py-4 px-6 rounded-2xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 font-medium text-base shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300 flex items-center justify-center gap-3 disabled:opacity-60 disabled:cursor-not-allowed"
+                            >
+                                <i data-lucide="send" class="w-5 h-5"></i>
+                                <span id="btn-send-text">สร้าง QR Code และส่งรูปต้นฉบับ 100%</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: QR Code Studio Card -->
+                <div class="lg:col-span-5 lg:sticky lg:top-28">
+                    <div class="relative bg-studio-card dark:bg-studio-darkCard rounded-3xl p-6 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xl shadow-slate-200/40 dark:shadow-none overflow-hidden">
+                        
+                        <div class="absolute -top-24 -right-24 w-48 h-48 bg-studio-accent/15 rounded-full blur-3xl pointer-events-none"></div>
+                        <div id="particle-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+
+                        <!-- State 1: Empty / Waiting for photos -->
+                        <div id="qr-state-empty" class="text-center py-10 space-y-5">
+                            <div class="w-24 h-24 mx-auto rounded-3xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center animate-float">
+                                <i data-lucide="qr-code" class="w-12 h-12 text-slate-300 dark:text-slate-600"></i>
+                            </div>
+                            <div class="space-y-1.5">
+                                <h3 class="font-serif text-xl font-medium">QR Code พร้อมสร้าง</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-xs mx-auto leading-relaxed">
+                                    เลือกรูปภาพทางด้านซ้าย แล้วกดสร้างลิงก์ ระบบจะแสดง QR Code ความคมชัดสูงให้ลูกค้าสแกนได้ทันที
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- State 2: Uploading Animation -->
+                        <div id="qr-state-uploading" class="hidden text-center py-10 space-y-6">
+                            <div class="relative w-32 h-32 mx-auto flex items-center justify-center">
+                                <svg class="w-32 h-32 -rotate-90 transform" viewBox="0 0 120 120">
+                                    <circle cx="60" cy="60" r="52" stroke="currentColor" stroke-width="5" fill="transparent" class="text-slate-100 dark:text-slate-800" />
+                                    <circle id="progress-ring" cx="60" cy="60" r="52" stroke="currentColor" stroke-width="5" fill="transparent" stroke-linecap="round"
+                                        stroke-dasharray="326.72" stroke-dashoffset="326.72"
+                                        class="text-studio-accent transition-all duration-300 ease-out" />
+                                </svg>
+                                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                                    <span id="upload-percent" class="text-2xl font-semibold tabular-nums">0%</span>
+                                    <span class="text-[9px] text-slate-500 uppercase tracking-widest">Original</span>
+                                </div>
+                            </div>
+                            <div class="space-y-1">
+                                <h3 id="upload-status-title" class="text-base font-medium">กำลังเตรียมไฟล์ต้นฉบับ 100%...</h3>
+                                <p id="upload-status-desc" class="text-xs text-slate-500 dark:text-slate-400">กรุณารอสักครู่ ไม่มีการบีบอัดไฟล์</p>
+                            </div>
+                        </div>
+
+                        <!-- State 3: Ready QR Code -->
+                        <div id="qr-state-ready" class="hidden text-center space-y-6 animate-fade-up">
+                            <div class="space-y-1">
+                                <div class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-3 py-1 rounded-full mb-2">
+                                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                                    <span>พร้อมให้ลูกค้าสแกนแล้ว</span>
+                                </div>
+                                <h3 id="ready-album-title" class="font-serif text-xl font-medium truncate px-2">อัลบั้มรูปภาพ</h3>
+                                <p id="ready-album-meta" class="text-xs text-slate-500 dark:text-slate-400">0 รูป • ความละเอียดต้นฉบับ 100%</p>
+                            </div>
+
+                            <!-- Crisp QR Container -->
+                            <div class="relative mx-auto w-fit p-4 bg-white rounded-2xl shadow-md border border-slate-100">
+                                <div id="qrcode" class="flex items-center justify-center"></div>
+                            </div>
+
+                            <!-- In-memory / Local Session Notice -->
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/80 px-3 py-2 rounded-xl border border-slate-200/70 dark:border-slate-800">
+                                💡 ไฟล์ต้นฉบับขนาดใหญ่ถูกเก็บไว้ในหน่วยความจำเครื่องนี้เพื่อรักษาความละเอียด 100% ทดสอบเปิดหน้าลูกค้าได้ทันทีด้านล่างครับ
+                            </p>
+
+                            <!-- Action Buttons -->
+                            <div class="space-y-2.5">
+                                <div class="flex items-center gap-2">
+                                    <input 
+                                        type="text" 
+                                        id="share-link-input" 
+                                        readonly 
+                                        class="flex-1 text-xs px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 focus:outline-none"
+                                    >
+                                    <button 
+                                        onclick="copyShareLink()"
+                                        class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-xs font-medium hover:opacity-90 transition flex items-center gap-1.5 shrink-0"
+                                    >
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                        <span>คัดลอกลิงก์</span>
+                                    </button>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <button 
+                                        onclick="openReceiverPreview()"
+                                        class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition flex items-center justify-center gap-1.5"
+                                    >
+                                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                        <span>ดูหน้าลูกค้า</span>
+                                    </button>
+                                    <button 
+                                        onclick="document.getElementById('file-input').click()"
+                                        class="py-2.5 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition flex items-center justify-center gap-1.5"
+                                    >
+                                        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                        <span>เพิ่มรูปเข้าชุดนี้</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- RECEIVER VIEW (ฝ่ายรับรูป / ลูกค้า)          -->
+        <!-- ========================================== -->
+        <section id="receiver-view" class="hidden space-y-8 animate-fade-up">
+            
+            <!-- Receiver Header -->
+            <div class="text-center max-w-2xl mx-auto space-y-3">
+                <!-- Thai-Style Ornate Gold Portrait Slot (Receiver / Client View) -->
+                <div class="flex justify-center pb-2">
+                    <div class="thai-gold-frame group cursor-pointer transition-transform duration-300 hover:scale-[1.03]" onclick="triggerPortraitUpload()" title="คลิกเพื่อใส่หรือเปลี่ยนรูปโปรไฟล์">
+                        <span class="thai-gold-corner top-1 left-1 border-t-2 border-l-2 rounded-tl-sm"></span>
+                        <span class="thai-gold-corner top-1 right-1 border-t-2 border-r-2 rounded-tr-sm"></span>
+                        <span class="thai-gold-corner bottom-1 left-1 border-b-2 border-l-2 rounded-bl-sm"></span>
+                        <span class="thai-gold-corner bottom-1 right-1 border-b-2 border-r-2 rounded-br-sm"></span>
+                        <div class="thai-gold-frame-inner">
+                            <div class="relative w-28 h-36 sm:w-32 sm:h-40 rounded-lg overflow-hidden bg-slate-900/90 flex items-center justify-center">
+                                <!-- Empty Placeholder -->
+                                <div id="portrait-empty-receiver" class="flex flex-col items-center justify-center gap-1.5 px-2 text-center text-studio-accent">
+                                    <i data-lucide="camera" class="w-6 h-6 opacity-85"></i>
+                                    <span class="text-[10px] font-medium leading-snug text-[#F5E0A3]">คลิกเพื่อใส่รูปโปรไฟล์</span>
+                                </div>
+                                <!-- Uploaded Portrait Image -->
+                                <img id="portrait-img-receiver" src="" alt="Photographer Portrait" class="hidden w-full h-full object-cover">
+                                <!-- Hover Actions Overlay -->
+                                <div id="portrait-overlay-receiver" class="hidden absolute inset-0 bg-slate-950/65 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex-col items-center justify-center gap-2 p-2">
+                                    <button type="button" onclick="event.stopPropagation(); triggerPortraitUpload();" class="w-full py-1.5 px-2 rounded-lg bg-studio-accent text-slate-950 text-[10px] font-medium hover:bg-studio-accentHover transition flex items-center justify-center gap-1">
+                                        <i data-lucide="image-plus" class="w-3 h-3"></i>
+                                        <span>เปลี่ยนรูป</span>
+                                    </button>
+                                    <button type="button" onclick="event.stopPropagation(); removePortraitPhoto();" class="w-full py-1.5 px-2 rounded-lg bg-white/15 text-white text-[10px] font-medium hover:bg-rose-600 transition flex items-center justify-center gap-1">
+                                        <i data-lucide="trash-2" class="w-3 h-3"></i>
+                                        <span>ลบรูป</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 text-xs font-medium border border-emerald-200 dark:border-emerald-800/50">
+                    <i data-lucide="badge-check" class="w-3.5 h-3.5"></i>
+                    <span>ไฟล์ต้นฉบับ 100% พร้อมดาวน์โหลด</span>
+                </div>
+                <h2 id="receiver-album-title" class="font-serif text-3xl sm:text-5xl font-medium tracking-tight">กำลังโหลดอัลบั้ม...</h2>
+                <p id="receiver-album-meta" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400"></p>
+
+                <!-- DUAL Download Options (Individual Images OR ZIP) -->
+                <div id="receiver-download-actions" class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+                    <!-- Option 1: Download All as Separate Original Image Files -->
+                    <button 
+                        id="btn-download-images"
+                        onclick="downloadAllAsSeparateImages()"
+                        class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-xs sm:text-sm font-medium shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all flex items-center justify-center gap-2.5 disabled:opacity-50"
+                    >
+                        <i data-lucide="images" class="w-4 h-4"></i>
+                        <span id="btn-download-images-text">ดาวน์โหลดเป็นรูปภาพทั้งหมด</span>
+                    </button>
+
+                    <!-- Option 2: Download All as .ZIP -->
+                    <button 
+                        id="btn-download-zip"
+                        onclick="downloadAllAsZip()"
+                        class="w-full sm:w-auto px-6 py-3.5 rounded-full bg-white dark:bg-studio-darkCard text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 text-xs sm:text-sm font-medium hover:border-studio-accent hover:text-studio-accent transition-all flex items-center justify-center gap-2.5 disabled:opacity-50"
+                    >
+                        <i data-lucide="folder-archive" class="w-4 h-4"></i>
+                        <span id="btn-download-zip-text">ดาวน์โหลดเป็นไฟล์ .ZIP</span>
+                    </button>
+                </div>
+
+                <!-- Sequential Download Progress Bar -->
+                <div id="seq-download-progress" class="hidden max-w-md mx-auto pt-2 space-y-1.5">
+                    <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div id="seq-progress-bar" class="h-full bg-studio-accent transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <p id="seq-progress-label" class="text-[11px] text-slate-500 dark:text-slate-400">กำลังดาวน์โหลด...</p>
+                </div>
+            </div>
+
+            <!-- Loading State -->
+            <div id="receiver-loading" class="text-center py-16 space-y-4">
+                <div class="w-12 h-12 rounded-full border-4 border-slate-200 dark:border-slate-700 border-t-studio-accent animate-spin mx-auto"></div>
+                <p class="text-sm text-slate-500 dark:text-slate-400">กำลังเตรียมรูปภาพความละเอียดเต็ม...</p>
+            </div>
+
+            <!-- Error / Empty State -->
+            <div id="receiver-empty" class="hidden text-center py-16 bg-studio-card dark:bg-studio-darkCard rounded-3xl border border-slate-200 dark:border-slate-800 p-8 space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto">
+                    <i data-lucide="image-off" class="w-8 h-8 text-slate-400"></i>
+                </div>
+                <h3 class="font-serif text-xl font-medium">ยังไม่มีรูปภาพในอัลบั้มนี้</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+                    กลับไปที่โหมดฝ่ายส่งเพื่ออัปโหลดรูปภาพและสร้าง QR Code ก่อนเปิดดูหน้าลูกค้านะครับ
+                </p>
+                <button onclick="navigateToHome()" class="px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-xs font-medium">
+                    กลับไปหน้าฝ่ายส่ง
+                </button>
+            </div>
+
+            <!-- Receiver Gallery Grid -->
+            <div id="receiver-gallery" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Gallery cards injected by JS -->
+            </div>
+
+        </section>
+
+        <!-- ========================================== -->
+        <!-- ADMIN / BACKEND VIEW (ระบบหลังบ้าน)         -->
+        <!-- ========================================== -->
+        <section id="admin-view" class="hidden space-y-8 animate-fade-up">
+
+            <!-- 1. One-Time Registration Card -->
+            <div id="admin-register-card" class="hidden max-w-md mx-auto bg-studio-card dark:bg-studio-darkCard rounded-3xl p-7 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-studio-accent/15 text-studio-accent flex items-center justify-center">
+                        <i data-lucide="user-plus" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-medium">ตั้งค่าบัญชีผู้ดูแลระบบ</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">สร้างรหัสผ่านผู้ดูแลได้เพียง 1 ครั้ง เพื่อปกป้องระบบหลังบ้านของคุณ</p>
+                </div>
+
+                <form id="admin-register-form" onsubmit="handleAdminRegister(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">ชื่อผู้ใช้ / ชื่อสตูดิโอ</label>
+                        <input type="text" id="reg-studio-name" value="Dew na Hรรม Drop" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">เบอร์โทรศัพท์สำหรับยืนยันตัวตน</label>
+                        <input type="tel" id="reg-phone" placeholder="เช่น 0812345678" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                        <p class="text-[11px] text-slate-400 mt-1">ใช้สำหรับยืนยันตัวตนเมื่อลืมรหัสผ่าน</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">รหัสผ่าน (สร้างครั้งเดียว)</label>
+                        <input type="password" id="reg-password" placeholder="อย่างน้อย 4 ตัวอักษร" minlength="4" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">ยืนยันรหัสผ่าน</label>
+                        <input type="password" id="reg-password-confirm" placeholder="กรอกรหัสผ่านอีกครั้ง" minlength="4" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-sm font-medium shadow-md hover:opacity-90 transition">
+                        บันทึกและเปิดใช้งานระบบหลังบ้าน
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2. Admin Login Card -->
+            <div id="admin-login-card" class="hidden max-w-md mx-auto bg-studio-card dark:bg-studio-darkCard rounded-3xl p-7 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 flex items-center justify-center">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-medium">ลงชื่อเข้าใช้หลังบ้าน</h2>
+                    <p id="login-studio-subtitle" class="text-xs text-slate-500 dark:text-slate-400">Dew na Hรรม Drop Studio Admin</p>
+                </div>
+
+                <form id="admin-login-form" onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">รหัสผ่านผู้ดูแลระบบ</label>
+                        <input type="password" id="login-password" placeholder="กรอกรหัสผ่านของคุณ" required
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-sm font-medium shadow-md hover:opacity-90 transition">
+                        เข้าสู่ระบบ
+                    </button>
+                </form>
+
+                <div class="text-center pt-1">
+                    <button type="button" onclick="showAdminRecovery()" class="text-xs text-studio-accentHover dark:text-studio-accent hover:underline underline-offset-4">
+                        ลืมรหัสผ่าน? กู้คืนด้วยเบอร์โทรศัพท์
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. Forgot Password & Phone Verification Card -->
+            <div id="admin-recovery-card" class="hidden max-w-md mx-auto bg-studio-card dark:bg-studio-darkCard rounded-3xl p-7 sm:p-8 border border-slate-200/80 dark:border-slate-800 shadow-xl space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                        <i data-lucide="smartphone" class="w-6 h-6"></i>
+                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-medium">กู้คืนรหัสผ่าน</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">ยืนยันเบอร์โทรศัพท์ที่ลงทะเบียนไว้เพื่อตั้งรหัสผ่านใหม่</p>
+                </div>
+
+                <!-- Step 1: Enter Phone -->
+                <div id="recovery-step-1" class="space-y-4">
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 text-center">
+                        เบอร์ที่ลงทะเบียนไว้: <span id="recovery-phone-hint" class="font-medium text-slate-800 dark:text-slate-200">08X-XXX-XXXX</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">กรอกเบอร์โทรศัพท์ของคุณ</label>
+                        <input type="tel" id="recovery-phone-input" placeholder="กรอกเบอร์โทรให้ตรงกับที่สมัคร"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                    </div>
+                    <button type="button" onclick="verifyRecoveryPhone()" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-sm font-medium hover:opacity-90 transition">
+                        ยืนยันเบอร์โทรศัพท์
+                    </button>
+                </div>
+
+                <!-- Step 2: Demo OTP Confirmation -->
+                <div id="recovery-step-2" class="hidden space-y-4">
+                    <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs text-emerald-700 dark:text-emerald-300 text-center space-y-1">
+                        <p>ยืนยันเบอร์โทรศัพท์สำเร็จ! รหัส OTP ทดสอบของคุณคือ</p>
+                        <p id="recovery-otp-display" class="text-xl font-semibold tracking-[0.25em] tabular-nums text-emerald-800 dark:text-emerald-200">000000</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">กรอกรหัส OTP 6 หลัก</label>
+                        <input type="text" id="recovery-otp-input" maxlength="6" placeholder="000000"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm text-center tracking-[0.2em] focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                    </div>
+                    <button type="button" onclick="verifyRecoveryOtp()" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-sm font-medium hover:opacity-90 transition">
+                        ยืนยันรหัส OTP
+                    </button>
+                </div>
+
+                <!-- Step 3: Set New Password -->
+                <div id="recovery-step-3" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">รหัสผ่านใหม่</label>
+                        <input type="password" id="recovery-new-password" placeholder="อย่างน้อย 4 ตัวอักษร"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1.5">ยืนยันรหัสผ่านใหม่</label>
+                        <input type="password" id="recovery-new-password-confirm" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง"
+                            class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-studio-accent/50 focus:border-studio-accent transition">
+                    </div>
+                    <button type="button" onclick="saveRecoveredPassword()" class="w-full py-3 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-sm font-medium hover:opacity-90 transition">
+                        บันทึกรหัสผ่านใหม่
+                    </button>
+                </div>
+
+                <div class="text-center pt-1">
+                    <button type="button" onclick="openAdminView()" class="text-xs text-slate-500 hover:text-slate-800 dark:hover:text-white hover:underline">
+                        กลับไปหน้าลงชื่อเข้าใช้
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4. Admin Backend Dashboard -->
+            <div id="admin-dashboard" class="hidden space-y-8">
+                <!-- Dashboard Header -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-studio-card dark:bg-studio-darkCard rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                    <div class="space-y-1">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-studio-accent/15 text-studio-accentHover dark:text-studio-accent text-[10px] font-medium uppercase tracking-wider">
+                            <i data-lucide="shield-check" class="w-3 h-3"></i>
+                            <span>Backend Dashboard</span>
+                        </div>
+                        <h2 id="admin-dash-studio-name" class="font-serif text-2xl sm:text-3xl font-medium">Dew na Hรรม Drop</h2>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">จัดการรูปภาพ ตรวจสอบความละเอียดต้นฉบับ 100% และตั้งค่าบัญชีผู้ดูแล</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button onclick="navigateToHome()" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-medium transition">
+                            ไปหน้าอัปโหลด
+                        </button>
+                        <button onclick="handleAdminLogout()" class="px-4 py-2.5 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-medium transition flex items-center gap-1.5">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span>ออกจากระบบ</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Summary Stats -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-1">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="images" class="w-3.5 h-3.5 text-studio-accent"></i>
+                            <span>จำนวนรูปที่อัปโหลดทั้งหมด</span>
+                        </p>
+                        <p id="admin-stat-count" class="text-2xl sm:text-3xl font-semibold tabular-nums">0 รูป</p>
+                    </div>
+                    <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-1">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-studio-accent"></i>
+                            <span>ขนาดไฟล์รวม</span>
+                        </p>
+                        <p id="admin-stat-size" class="text-2xl sm:text-3xl font-semibold tabular-nums">0 MB</p>
+                    </div>
+                    <div class="bg-studio-card dark:bg-studio-darkCard rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-1">
+                        <p class="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                            <i data-lucide="badge-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+                            <span>สถานะความละเอียด</span>
+                        </p>
+                        <p class="text-lg sm:text-xl font-semibold text-emerald-600 dark:text-emerald-400">ต้นฉบับ 100%</p>
+                    </div>
+                </div>
+
+                <!-- Two-column Management & Account Settings -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Photo & Album Management -->
+                    <div class="lg:col-span-8 bg-studio-card dark:bg-studio-darkCard rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-serif text-xl font-medium">การจัดการอัลบั้มและรูปภาพ</h3>
+                            <button onclick="adminClearAllPhotos()" class="text-xs text-rose-500 hover:underline flex items-center gap-1">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>ล้างรูปทั้งหมด</span>
+                            </button>
+                        </div>
+                        <div id="admin-photos-list" class="space-y-2.5">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Account Settings -->
+                    <div class="lg:col-span-4 bg-studio-card dark:bg-studio-darkCard rounded-3xl p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-5">
+                        <h3 class="font-serif text-xl font-medium">ตั้งค่าบัญชี</h3>
+                        <div class="space-y-3 text-xs">
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+                                <p class="text-slate-400 mb-0.5">ชื่อสตูดิโอ</p>
+                                <p id="admin-account-studio" class="font-medium text-sm">Dew na Hรรม Drop</p>
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+                                <p class="text-slate-400 mb-0.5">เบอร์โทรศัพท์ยืนยันตัวตน</p>
+                                <p id="admin-account-phone" class="font-medium text-sm">08X-XXX-XXXX</p>
+                            </div>
+                        </div>
+
+                        <form onsubmit="handleAdminChangePassword(event)" class="space-y-3 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+                            <p class="text-xs font-medium text-slate-600 dark:text-slate-300">เปลี่ยนรหัสผ่าน</p>
+                            <input type="password" id="change-old-pass" placeholder="รหัสผ่านปัจจุบัน" required
+                                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-studio-accent/50">
+                            <input type="password" id="change-new-pass" placeholder="รหัสผ่านใหม่ (อย่างน้อย 4 ตัว)" minlength="4" required
+                                class="w-full px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-studio-accent/50">
+                            <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-xs font-medium hover:opacity-90 transition">
+                                อัปเดตรหัสผ่าน
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Fullscreen Image Lightbox Modal -->
+    <div id="lightbox" class="fixed inset-0 z-50 hidden bg-slate-950/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6">
+        <div class="flex items-center justify-between text-white">
+            <div class="min-w-0 pr-4">
+                <p id="lightbox-name" class="text-sm font-medium truncate"></p>
+                <p id="lightbox-meta" class="text-xs text-slate-400"></p>
+            </div>
+            <button onclick="closeLightbox()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 transition shrink-0">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+        </div>
+        <div class="flex-1 flex items-center justify-center my-4 overflow-hidden">
+            <img id="lightbox-img" src="" alt="Preview" class="max-h-full max-w-full object-contain rounded-lg shadow-2xl">
+        </div>
+        <div class="flex justify-center">
+            <button id="lightbox-download-btn" class="px-6 py-3 rounded-full bg-studio-accent text-slate-950 font-medium text-sm flex items-center gap-2 hover:bg-studio-accentHover transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>ดาวน์โหลดรูปนี้ (ต้นฉบับ 100%)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 pointer-events-none w-[90%] max-w-sm"></div>
+
+    <script>
+        // ==========================================
+        // STATE & LOCAL MEMORY STORE
+        // ==========================================
+        // Holds the exact original File/Blob objects so 100% resolution & bytes are preserved
+        const inMemorySessions = window.__DewSessions || (window.__DewSessions = new Map());
+        const PORTRAIT_STORAGE_KEY = 'dew_na_hrum_drop_portrait';
+        const ADMIN_STORAGE_KEY = 'dew_na_hrum_drop_admin';
+        let pendingFiles = []; // Array of { id, file, name, size, type, format, width, height, previewUrl }
+        let activeSessionId = null;
+        let receiverPhotos = [];
+        let isAdminLoggedIn = false;
+        let generatedRecoveryOtp = null;
+        // ==========================================
+        function triggerPortraitUpload() {
+            const input = document.getElementById('portrait-file-input');
+            if (input) input.click();
+        }
+
+        function renderPortrait(dataUrl, animate = false) {
+            ['sender', 'receiver'].forEach((view) => {
+                const emptyEl = document.getElementById(`portrait-empty-${view}`);
+                const imgEl = document.getElementById(`portrait-img-${view}`);
+                const overlayEl = document.getElementById(`portrait-overlay-${view}`);
+                if (!emptyEl || !imgEl || !overlayEl) return;
+
+                if (dataUrl) {
+                    emptyEl.classList.add('hidden');
+                    imgEl.src = dataUrl;
+                    imgEl.classList.remove('hidden');
+                    overlayEl.classList.remove('hidden');
+                    overlayEl.classList.add('flex');
+                    if (animate) {
+                        imgEl.classList.remove('portrait-fade-in');
+                        void imgEl.offsetWidth;
+                        imgEl.classList.add('portrait-fade-in');
+                    }
+                } else {
+                    emptyEl.classList.remove('hidden');
+                    imgEl.src = '';
+                    imgEl.classList.add('hidden');
+                    overlayEl.classList.add('hidden');
+                    overlayEl.classList.remove('flex');
+                }
+            });
+            lucide.createIcons();
+        }
+
+        function handlePortraitFileChange(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                try {
+                    localStorage.setItem(PORTRAIT_STORAGE_KEY, dataUrl);
+                } catch (err) {
+                    console.warn('Could not persist portrait in localStorage (file may be large):', err);
+                }
+                renderPortrait(dataUrl, true);
+                showToast('อัปเดตรูปโปรไฟล์กรอบทองเรียบร้อยแล้วครับ!', 'success');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function removePortraitPhoto() {
+            try {
+                localStorage.removeItem(PORTRAIT_STORAGE_KEY);
+            } catch (err) {
+                console.warn('Could not remove portrait from localStorage:', err);
+            }
+            renderPortrait(null, false);
+            showToast('ลบรูปโปรไฟล์เรียบร้อยแล้ว', 'info');
+        }
+
+        function loadSavedPortrait() {
+            try {
+                const saved = localStorage.getItem(PORTRAIT_STORAGE_KEY);
+                if (saved) renderPortrait(saved, false);
+            } catch (err) {
+                console.warn('Could not read portrait from localStorage:', err);
+            }
+        }
+
+        function getOriginalImageDimensions(file) {
+            return new Promise((resolve) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    resolve({ width: img.naturalWidth, height: img.naturalHeight, url });
+                };
+                img.onerror = () => {
+                    resolve({ width: null, height: null, url });
+                };
+                img.src = url;
+            });
+        }
+
+        function downloadBlobAsFile(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.style.display = 'none';
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }, 1500);
+        }
+
+        function updateModePills(mode) {
+            const pillSender = document.getElementById('pill-sender');
+            const pillReceiver = document.getElementById('pill-receiver');
+            const pillAdmin = document.getElementById('pill-admin');
+            if (!pillSender || !pillReceiver) return;
+
+            const activeClass = 'px-3.5 py-1 rounded-full text-xs font-medium transition-all bg-white dark:bg-studio-accent text-slate-900 dark:text-slate-950 shadow-sm';
+            const inactiveClass = 'px-3.5 py-1 rounded-full text-xs font-medium transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white';
+
+            pillSender.className = mode === 'sender' ? activeClass : inactiveClass;
+            pillReceiver.className = mode === 'receiver' ? activeClass : inactiveClass;
+            if (pillAdmin) {
+                pillAdmin.className = (mode === 'admin' ? activeClass : inactiveClass) + ' flex items-center gap-1';
+            }
+        }
+
+        // ==========================================
+        // SENDER MODE LOGIC
+        // ==========================================
+        async function processSelectedFiles(fileList) {
+            const files = Array.from(fileList);
+            if (!files.length) return;
+
+            for (const file of files) {
+                const id = 'img-' + Date.now() + '-' + Math.random().toString(36).substring(2, 7);
+                const dims = await getOriginalImageDimensions(file);
+                const ext = file.name.split('.').pop().toUpperCase();
+
+                pendingFiles.push({
+                    id,
+                    file, // Exact original File object (0% compression)
+                    name: file.name,
+                    size: file.size,
+                    type: file.type || `image/${ext.toLowerCase()}`,
+                    format: ext,
+                    width: dims.width,
+                    height: dims.height,
+                    previewUrl: dims.url
+                });
+            }
+
+            renderPendingPhotos();
+            showToast(`เพิ่มรูปภาพแล้ว ${files.length} รูป (ต้นฉบับ 100%)`, 'success');
+        }
+
+        function renderPendingPhotos() {
+            const container = document.getElementById('selected-photos-container');
+            const grid = document.getElementById('photo-grid');
+            const countBadge = document.getElementById('photo-count-badge');
+            const totalSizeLabel = document.getElementById('total-size-label');
+
+            if (pendingFiles.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.classList.remove('hidden');
+            const totalBytes = pendingFiles.reduce((acc, item) => acc + item.size, 0);
+            countBadge.textContent = `${pendingFiles.length} รูป`;
+            totalSizeLabel.textContent = formatBytes(totalBytes);
+
+            grid.innerHTML = pendingFiles.map((item) => {
+                const resText = item.width && item.height ? `${item.width} × ${item.height} px` : `ไฟล์ ${item.format}`;
+                return `
+                <div class="group relative bg-studio-card dark:bg-studio-darkCard rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md transition-all animate-fade-up">
+                    <div class="aspect-[4/3] bg-slate-100 dark:bg-slate-800 relative overflow-hidden">
+                        <img src="${item.previewUrl}" alt="${item.name}" 
+                            onerror="this.src='https://placehold.co/400x300/14171D/C5A46D?text=${item.format}'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <button onclick="removePendingPhoto('${item.id}')" 
+                            class="absolute top-2 right-2 w-7 h-7 rounded-full bg-slate-900/75 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition hover:bg-rose-600"
+                            title="ลบรูปนี้">
+                            <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                        <span class="absolute bottom-2 left-2 text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-900/70 text-white backdrop-blur-sm">
+                            ${item.format}
+                        </span>
+                    </div>
+                    <div class="p-2.5 space-y-0.5">
+                        <p class="text-xs font-medium truncate" title="${item.name}">${item.name}</p>
+                        <div class="flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+                            <span>${resText}</span>
+                            <span class="font-medium text-slate-700 dark:text-slate-300">${formatBytes(item.size)}</span>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function removePendingPhoto(id) {
+            pendingFiles = pendingFiles.filter(f => f.id !== id);
+            renderPendingPhotos();
+        }
+
+        function clearAllPendingPhotos() {
+            pendingFiles = [];
+            renderPendingPhotos();
+        }
+
+        async function handleSendSession() {
+            if (pendingFiles.length === 0) {
+                showToast('กรุณาเลือกรูปภาพอย่างน้อย 1 รูปครับ', 'error');
+                return;
+            }
+
+            const albumTitle = document.getElementById('album-title').value.trim() || 'Dew na Hรรม Drop Collection';
+            const btnSend = document.getElementById('btn-send-photos');
+            const stateEmpty = document.getElementById('qr-state-empty');
+            const stateUploading = document.getElementById('qr-state-uploading');
+            const stateReady = document.getElementById('qr-state-ready');
+            const progressRing = document.getElementById('progress-ring');
+            const percentText = document.getElementById('upload-percent');
+            const circumference = 326.72;
+
+            btnSend.disabled = true;
+            stateEmpty.classList.add('hidden');
+            stateReady.classList.add('hidden');
+            stateUploading.classList.remove('hidden');
+            spawnParticles(18);
+
+            if (!activeSessionId) {
+                activeSessionId = generateSessionId();
+            }
+
+            const setProgress = (pct) => {
+                const offset = circumference - (pct / 100) * circumference;
+                progressRing.style.strokeDashoffset = offset;
+                percentText.textContent = `${Math.round(pct)}%`;
+            };
+
+            setProgress(20);
+            await new Promise(r => setTimeout(r, 250));
+            setProgress(60);
+            await new Promise(r => setTimeout(r, 250));
+
+            const sessionPayload = {
+                id: activeSessionId,
+                title: albumTitle,
+                createdAt: new Date().toISOString(),
+                photos: pendingFiles.map(p => ({ ...p }))
+            };
+
+            inMemorySessions.set(activeSessionId, sessionPayload);
+
+            setProgress(100);
+            await new Promise(r => setTimeout(r, 280));
+
+            const baseUrl = window.location.href.split('?')[0];
+            const shareUrl = `${baseUrl}?session=${activeSessionId}`;
+
+            document.getElementById('ready-album-title').textContent = albumTitle;
+            const totalBytes = pendingFiles.reduce((acc, item) => acc + item.size, 0);
+            document.getElementById('ready-album-meta').textContent = `${pendingFiles.length} รูป • ${formatBytes(totalBytes)} • ต้นฉบับ 100%`;
+            document.getElementById('share-link-input').value = shareUrl;
+
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            new QRCode(qrContainer, {
+                text: shareUrl,
+                width: 210,
+                height: 210,
+                colorDark: "#0C0E12",
+                colorLight: "#FFFFFF",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+
+            stateUploading.classList.add('hidden');
+            stateReady.classList.remove('hidden');
+            triggerShutterFlash();
+            spawnParticles(22);
+            showToast('สร้าง QR Code เรียบร้อยแล้วครับ!', 'success');
+
+            document.getElementById('btn-send-text').textContent = 'อัปเดตรูปภาพใน QR Code นี้';
+            btnSend.disabled = false;
+        }
+
+        function copyShareLink() {
+            const input = document.getElementById('share-link-input');
+            input.select();
+            input.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('คัดลอกลิงก์เรียบร้อยแล้วครับ', 'success');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกได้ กรุณาคัดลอกด้วยตนเอง', 'error');
+            }
+        }
+
+        function openReceiverPreview() {
+            if (!activeSessionId && pendingFiles.length > 0) {
+                handleSendSession().then(() => loadReceiverView(activeSessionId));
+                return;
+            }
+            loadReceiverView(activeSessionId);
+        }
+
+        function openReceiverPreviewFromNav() {
+            if (activeSessionId) {
+                loadReceiverView(activeSessionId);
+            } else if (pendingFiles.length > 0) {
+                const tempId = generateSessionId();
+                activeSessionId = tempId;
+                inMemorySessions.set(tempId, {
+                    id: tempId,
+                    title: document.getElementById('album-title').value.trim() || 'Dew na Hรรม Drop Collection',
+                    photos: pendingFiles.map(p => ({ ...p }))
+                });
+                loadReceiverView(tempId);
+            } else {
+                loadReceiverView(null);
+            }
+        }
+
+        // ==========================================
+        // RECEIVER MODE LOGIC (ฝ่ายรับรูป / ลูกค้า)
+        // ==========================================
+        async function loadReceiverView(sessionId) {
+            document.getElementById('sender-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('receiver-view').classList.remove('hidden');
+            updateModePills('receiver');
+
+            const loadingEl = document.getElementById('receiver-loading');
+            const emptyEl = document.getElementById('receiver-empty');
+            const galleryEl = document.getElementById('receiver-gallery');
+            const titleEl = document.getElementById('receiver-album-title');
+            const metaEl = document.getElementById('receiver-album-meta');
+            const actionsEl = document.getElementById('receiver-download-actions');
+
+            loadingEl.classList.remove('hidden');
+            emptyEl.classList.add('hidden');
+            galleryEl.innerHTML = '';
+            receiverPhotos = [];
+
+            await new Promise(r => setTimeout(r, 200));
+            const sessionData = sessionId ? inMemorySessions.get(sessionId) : null;
+            loadingEl.classList.add('hidden');
+
+            if (!sessionData || !sessionData.photos || sessionData.photos.length === 0) {
+                emptyEl.classList.remove('hidden');
+                actionsEl.classList.add('hidden');
+                titleEl.textContent = 'ยังไม่มีรูปภาพ';
+                metaEl.textContent = '';
+                return;
+            }
+
+            receiverPhotos = sessionData.photos;
+            actionsEl.classList.remove('hidden');
+            const totalBytes = receiverPhotos.reduce((acc, p) => acc + (p.size || 0), 0);
+            titleEl.textContent = sessionData.title || 'Dew na Hรรม Drop Collection';
+            metaEl.textContent = `ทั้งหมด ${receiverPhotos.length} รูป • ขนาดรวม ${formatBytes(totalBytes)} • ความละเอียดต้นฉบับ 100%`;
+
+            galleryEl.innerHTML = receiverPhotos.map((p, idx) => {
+                const resText = p.width && p.height ? `${p.width} × ${p.height} px` : `ไฟล์ ${p.format}`;
+                return `
+                <div class="group bg-studio-card dark:bg-studio-darkCard rounded-3xl overflow-hidden border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all duration-300 animate-fade-up" style="animation-delay: ${idx * 65}ms">
+                    <div class="relative aspect-[4/3] bg-slate-100 dark:bg-slate-800 overflow-hidden cursor-pointer" onclick="openLightbox(${idx})">
+                        <img src="${p.previewUrl}" alt="${p.name}" 
+                            onerror="this.src='https://placehold.co/800x600/14171D/C5A46D?text=${p.format}'"
+                            class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-900/75 text-white text-[10px] font-medium backdrop-blur-md">
+                            <span>${p.format}</span>
+                            <span class="opacity-50">•</span>
+                            <span>100% Original</span>
+                        </div>
+                        <div class="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/20 transition flex items-center justify-center">
+                            <span class="opacity-0 group-hover:opacity-100 px-3.5 py-1.5 rounded-full bg-white/90 text-slate-900 text-xs font-medium shadow-md transition">ดูภาพเต็ม</span>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <div class="space-y-0.5">
+                            <p class="text-sm font-medium truncate" title="${p.name}">${p.name}</p>
+                            <p class="text-xs text-slate-500 dark:text-slate-400">${resText} • ${formatBytes(p.size)}</p>
+                        </div>
+                        <button onclick="downloadSingleOriginal(${idx})" 
+                            class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-studio-accent text-white dark:text-slate-950 text-xs sm:text-sm font-medium hover:opacity-90 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>ดาวน์โหลดรูปนี้</span>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // Download 1: Individual Photo
+        function downloadSingleOriginal(idx) {
+            const p = receiverPhotos[idx];
+            if (!p || !p.file) return;
+            downloadBlobAsFile(p.file, p.name);
+            showToast(`กำลังดาวน์โหลด "${p.name}" ต้นฉบับ 100%`, 'success');
+        }
+
+        // Download 2: ALL Photos as SEPARATE Image Files (No ZIP)
+        async function downloadAllAsSeparateImages() {
+            if (!receiverPhotos.length) return;
+            const btnImages = document.getElementById('btn-download-images');
+            const btnZip = document.getElementById('btn-download-zip');
+            const progressWrap = document.getElementById('seq-download-progress');
+            const progressBar = document.getElementById('seq-progress-bar');
+            const progressLabel = document.getElementById('seq-progress-label');
+
+            btnImages.disabled = true;
+            btnZip.disabled = true;
+            progressWrap.classList.remove('hidden');
+
+            try {
+                for (let i = 0; i < receiverPhotos.length; i++) {
+                    const p = receiverPhotos[i];
+                    const pct = Math.round(((i + 1) / receiverPhotos.length) * 100);
+                    progressBar.style.width = `${pct}%`;
+                    progressLabel.textContent = `กำลังดาวน์โหลดรูปที่ ${i + 1} จาก ${receiverPhotos.length} (${p.name})`;
+
+                    if (p.file) {
+                        downloadBlobAsFile(p.file, p.name);
+                    }
+                    // Gentle delay so browsers allow sequential multi-file downloads cleanly
+                    await new Promise(r => setTimeout(r, 420));
+                }
+                showToast(`ดาวน์โหลดครบทั้ง ${receiverPhotos.length} รูปเรียบร้อยแล้ว!`, 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('เกิดข้อผิดพลาดในการดาวน์โหลดบางไฟล์', 'error');
+            } finally {
+                setTimeout(() => {
+                    progressWrap.classList.add('hidden');
+                    progressBar.style.width = '0%';
+                }, 1200);
+                btnImages.disabled = false;
+                btnZip.disabled = false;
+            }
+        }
+
+        // Download 3: ALL Photos Bundled as .ZIP
+        async function downloadAllAsZip() {
+            if (!receiverPhotos.length) return;
+            const btnImages = document.getElementById('btn-download-images');
+            const btnZip = document.getElementById('btn-download-zip');
+            const text = document.getElementById('btn-download-zip-text');
+            const originalText = text.textContent;
+
+            try {
+                btnImages.disabled = true;
+                btnZip.disabled = true;
+                text.textContent = 'กำลังรวมไฟล์ .ZIP...';
+
+                const zip = new JSZip();
+                for (const p of receiverPhotos) {
+                    if (p.file) {
+                        zip.file(p.name, p.file);
+                    }
+                }
+
+                const content = await zip.generateAsync({ type: 'blob' });
+                const albumTitle = document.getElementById('receiver-album-title').textContent.replace(/[^\w\u0E00-\u0E7F-]/g, '_');
+                downloadBlobAsFile(content, `${albumTitle || 'Dew_na_Hrum_Drop'}.zip`);
+                showToast('ดาวน์โหลดไฟล์ .ZIP ต้นฉบับ 100% สำเร็จแล้ว!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('ไม่สามารถสร้างไฟล์ .ZIP ได้ กรุณาลองดาวน์โหลดเป็นรูปภาพครับ', 'error');
+            } finally {
+                btnImages.disabled = false;
+                btnZip.disabled = false;
+                text.textContent = originalText;
+            }
+        }
+
+        // Lightbox Controls
+        function openLightbox(idx) {
+            const p = receiverPhotos[idx];
+            if (!p) return;
+            document.getElementById('lightbox-img').src = p.previewUrl;
+            document.getElementById('lightbox-name').textContent = p.name;
+            const resText = p.width && p.height ? `${p.width} × ${p.height} px` : `ไฟล์ ${p.format}`;
+            document.getElementById('lightbox-meta').textContent = `${resText} • ${formatBytes(p.size)} • ต้นฉบับ 100%`;
+            document.getElementById('lightbox-download-btn').onclick = () => downloadSingleOriginal(idx);
+            document.getElementById('lightbox').classList.remove('hidden');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.add('hidden');
+        }
+
+        function navigateToHome() {
+            document.getElementById('receiver-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.add('hidden');
+            document.getElementById('sender-view').classList.remove('hidden');
+            updateModePills('sender');
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        // ==========================================
+        // ADMIN / BACKEND SYSTEM (ระบบหลังบ้าน)
+        // ==========================================
+        function getAdminAccount() {
+            try {
+                const raw = localStorage.getItem(ADMIN_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveAdminAccount(account) {
+            try {
+                localStorage.setItem(ADMIN_STORAGE_KEY, JSON.stringify(account));
+            } catch (e) {
+                showToast('ไม่สามารถบันทึกข้อมูลผู้ดูแลได้', 'error');
+            }
+        }
+
+        function maskPhoneNumber(phone) {
+            const digits = (phone || '').replace(/\D/g, '');
+            if (digits.length < 7) return phone || '-';
+            const start = digits.slice(0, 2);
+            const end = digits.slice(-4);
+            return `${start}X-XXX-${end}`;
+        }
+
+        function hideAllAdminCards() {
+            ['admin-register-card', 'admin-login-card', 'admin-recovery-card', 'admin-dashboard'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
+        function openAdminView() {
+            document.getElementById('sender-view').classList.add('hidden');
+            document.getElementById('receiver-view').classList.add('hidden');
+            document.getElementById('admin-view').classList.remove('hidden');
+            updateModePills('admin');
+            hideAllAdminCards();
+
+            const account = getAdminAccount();
+            if (!account) {
+                document.getElementById('admin-register-card').classList.remove('hidden');
+            } else if (!isAdminLoggedIn) {
+                document.getElementById('login-studio-subtitle').textContent = account.studioName || 'Dew na Hรรม Drop Studio Admin';
+                document.getElementById('login-password').value = '';
+                document.getElementById('admin-login-card').classList.remove('hidden');
+            } else {
+                renderAdminDashboard();
+                document.getElementById('admin-dashboard').classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function handleAdminRegister(event) {
+            event.preventDefault();
+            if (getAdminAccount()) {
+                showToast('บัญชีผู้ดูแลถูกสร้างไว้แล้ว (สร้างได้ 1 ครั้ง)', 'error');
+                openAdminView();
+                return;
+            }
+            const studioName = document.getElementById('reg-studio-name').value.trim() || 'Dew na Hรรม Drop';
+            const phone = document.getElementById('reg-phone').value.replace(/\D/g, '');
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-password-confirm').value;
+
+            if (phone.length < 9) {
+                showToast('กรุณากรอกเบอร์โทรศัพท์ให้ถูกต้อง', 'error');
+                return;
+            }
+            if (password.length < 4) {
+                showToast('รหัสผ่านต้องมีอย่างน้อย 4 ตัวอักษร', 'error');
+                return;
+            }
+            if (password !== confirm) {
+                showToast('รหัสผ่านทั้งสองช่องไม่ตรงกัน', 'error');
+                return;
+            }
+
+            saveAdminAccount({
+                studioName,
+                phone,
+                password,
+                createdAt: new Date().toISOString()
+            });
+            isAdminLoggedIn = true;
+            showToast('สร้างบัญชีผู้ดูแลระบบเรียบร้อยแล้ว!', 'success');
+            openAdminView();
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const account = getAdminAccount();
+            const password = document.getElementById('login-password').value;
+            if (!account || password !== account.password) {
+                showToast('รหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง', 'error');
+                return;
+            }
+            isAdminLoggedIn = true;
+            showToast('เข้าสู่ระบบหลังบ้านสำเร็จ', 'success');
+            openAdminView();
+        }
+
+        function handleAdminLogout() {
+            isAdminLoggedIn = false;
+            showToast('ออกจากระบบเรียบร้อยแล้ว', 'info');
+            openAdminView();
+        }
+
+        function showAdminRecovery() {
+            const account = getAdminAccount();
+            if (!account) return;
+            hideAllAdminCards();
+            document.getElementById('admin-recovery-card').classList.remove('hidden');
+            document.getElementById('recovery-step-1').classList.remove('hidden');
+            document.getElementById('recovery-step-2').classList.add('hidden');
+            document.getElementById('recovery-step-3').classList.add('hidden');
+            document.getElementById('recovery-phone-hint').textContent = maskPhoneNumber(account.phone);
+            document.getElementById('recovery-phone-input').value = '';
+            document.getElementById('recovery-otp-input').value = '';
+            document.getElementById('recovery-new-password').value = '';
+            document.getElementById('recovery-new-password-confirm').value = '';
+            lucide.createIcons();
+        }
+
+        function verifyRecoveryPhone() {
+            const account = getAdminAccount();
+            const inputPhone = document.getElementById('recovery-phone-input').value.replace(/\D/g, '');
+            if (!account || inputPhone !== account.phone) {
+                showToast('เบอร์โทรศัพท์ไม่ตรงกับที่ลงทะเบียนไว้', 'error');
+                return;
+            }
+            generatedRecoveryOtp = String(Math.floor(100000 + Math.random() * 900000));
+            document.getElementById('recovery-otp-display').textContent = generatedRecoveryOtp;
+            document.getElementById('recovery-step-1').classList.add('hidden');
+            document.getElementById('recovery-step-2').classList.remove('hidden');
+            showToast('ยืนยันเบอร์โทรศัพท์สำเร็จ กรุณากรอกรหัส OTP', 'success');
+        }
+
+        function verifyRecoveryOtp() {
+            const inputOtp = document.getElementById('recovery-otp-input').value.trim();
+            if (!generatedRecoveryOtp || inputOtp !== generatedRecoveryOtp) {
+                showToast('รหัส OTP ไม่ถูกต้อง', 'error');
+                return;
+            }
+            document.getElementById('recovery-step-2').classList.add('hidden');
+            document.getElementById('recovery-step-3').classList.remove('hidden');
+            showToast('ยืนยัน OTP สำเร็จ ตั้งรหัสผ่านใหม่ได้เลยครับ', 'success');
+        }
+
+        function saveRecoveredPassword() {
+            const account = getAdminAccount();
+            const newPass = document.getElementById('recovery-new-password').value;
+            const confirmPass = document.getElementById('recovery-new-password-confirm').value;
+            if (newPass.length < 4) {
+                showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'error');
+                return;
+            }
+            if (newPass !== confirmPass) {
+                showToast('รหัสผ่านทั้งสองช่องไม่ตรงกัน', 'error');
+                return;
+            }
+            account.password = newPass;
+            saveAdminAccount(account);
+            generatedRecoveryOtp = null;
+            isAdminLoggedIn = false;
+            showToast('รีเซ็ตรหัสผ่านเรียบร้อยแล้ว กรุณาลงชื่อเข้าใช้ใหม่', 'success');
+            openAdminView();
+        }
+
+        function handleAdminChangePassword(event) {
+            event.preventDefault();
+            const account = getAdminAccount();
+            const oldPass = document.getElementById('change-old-pass').value;
+            const newPass = document.getElementById('change-new-pass').value;
+            if (!account || oldPass !== account.password) {
+                showToast('รหัสผ่านปัจจุบันไม่ถูกต้อง', 'error');
+                return;
+            }
+            if (newPass.length < 4) {
+                showToast('รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'error');
+                return;
+            }
+            account.password = newPass;
+            saveAdminAccount(account);
+            document.getElementById('change-old-pass').value = '';
+            document.getElementById('change-new-pass').value = '';
+            showToast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว', 'success');
+        }
+
+        function renderAdminDashboard() {
+            const account = getAdminAccount();
+            if (account) {
+                document.getElementById('admin-dash-studio-name').textContent = account.studioName;
+                document.getElementById('admin-account-studio').textContent = account.studioName;
+                document.getElementById('admin-account-phone').textContent = maskPhoneNumber(account.phone);
+            }
+
+            const totalBytes = pendingFiles.reduce((acc, item) => acc + item.size, 0);
+            document.getElementById('admin-stat-count').textContent = `${pendingFiles.length} รูป`;
+            document.getElementById('admin-stat-size').textContent = formatBytes(totalBytes);
+
+            const listEl = document.getElementById('admin-photos-list');
+            if (pendingFiles.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">ยังไม่มีรูปภาพที่อัปโหลดในระบบขณะนี้</div>`;
+                return;
+            }
+
+            listEl.innerHTML = pendingFiles.map((item, idx) => {
+                const resText = item.width && item.height ? `${item.width} × ${item.height} px` : `ไฟล์ ${item.format}`;
+                return `
+                <div class="flex items-center gap-3 p-2.5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200/70 dark:border-slate-800">
+                    <img src="${item.previewUrl}" alt="${item.name}" class="w-14 h-12 rounded-xl object-cover shrink-0 bg-slate-200 dark:bg-slate-800">
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-medium truncate" title="${item.name}">${item.name}</p>
+                        <p class="text-[11px] text-slate-500 dark:text-slate-400">${resText} • ${formatBytes(item.size)} • ${item.format}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="adminPreviewPhoto(${idx})" class="p-2 rounded-lg hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 transition" title="ดูภาพเต็ม">
+                            <i data-lucide="eye" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="adminDeletePhoto('${item.id}')" class="p-2 rounded-lg hover:bg-rose-500/15 text-rose-500 transition" title="ลบรูปนี้">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function adminPreviewPhoto(idx) {
+            receiverPhotos = pendingFiles.map(p => ({ ...p }));
+            openLightbox(idx);
+        }
+
+        function adminDeletePhoto(id) {
+            pendingFiles = pendingFiles.filter(f => f.id !== id);
+            if (activeSessionId && inMemorySessions.has(activeSessionId)) {
+                const s = inMemorySessions.get(activeSessionId);
+                s.photos = pendingFiles.map(p => ({ ...p }));
+            }
+            renderPendingPhotos();
+            renderAdminDashboard();
+            showToast('ลบรูปภาพเรียบร้อยแล้ว', 'info');
+        }
+
+        function adminClearAllPhotos() {
+            pendingFiles = [];
+            if (activeSessionId && inMemorySessions.has(activeSessionId)) {
+                const s = inMemorySessions.get(activeSessionId);
+                s.photos = [];
+            }
+            renderPendingPhotos();
+            renderAdminDashboard();
+            showToast('ล้างรูปภาพทั้งหมดเรียบร้อยแล้ว', 'info');
+        }
+
+        // ==========================================
+        // EVENT LISTENERS & INITIALIZATION
+        // ==========================================
+        function setupEventListeners() {
+            const dropZone = document.getElementById('drop-zone');
+            const fileInput = document.getElementById('file-input');
+
+            dropZone.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', (e) => {
+                processSelectedFiles(e.target.files);
+                fileInput.value = '';
+            });
+
+            ['dragenter', 'dragover'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.add('upload-zone-active');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evtName => {
+                dropZone.addEventListener(evtName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    dropZone.classList.remove('upload-zone-active');
+                });
+            });
+
+            dropZone.addEventListener('drop', (e) => {
+                if (e.dataTransfer && e.dataTransfer.files) {
+                    processSelectedFiles(e.dataTransfer.files);
+                }
+            });
+
+            document.getElementById('theme-toggle').addEventListener('click', () => {
+                document.documentElement.classList.toggle('dark');
+                lucide.createIcons();
+            });
+
+            const portraitInput = document.getElementById('portrait-file-input');
+            if (portraitInput) {
+                portraitInput.addEventListener('change', handlePortraitFileChange);
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeLightbox();
+            });
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            setupEventListeners();
+            loadSavedPortrait();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const sessionId = urlParams.get('session');
+            if (sessionId) {
+                loadReceiverView(sessionId);
+            }
+        });
+    </script>
+</body>
+</html>
